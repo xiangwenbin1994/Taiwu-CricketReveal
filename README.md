@@ -58,6 +58,16 @@ offsetY=10          # 文字纵向偏移，-100 到 100
 debug=false         # 是否在 CricketReveal.log 输出每个格子的名称/品阶数据
 ```
 
+## 常见问题
+
+- **颜色怎么对应品阶？** 游戏内部品质数值是 `1 = 九品（最差）`、`9 = 一品（最好）`；Mod 已转换为显示品阶后着色。因此内部品质 8 的「真乌」会显示为二品橙色，而不是八品白色。
+- **Ctrl+F9 没反应？** 该快捷键只在「抓蛐蛐」界面生效；切换时屏幕左上角会出现约 2 秒的 `CricketReveal: ON/OFF` 提示。重启游戏后状态会回到 `config.txt` 里的 `enabled`。
+- **fontSize / offsetY 在哪里改？** 修改 `Mods/CricketReveal/config.txt` 中的：
+  - `fontSize=28`
+  - `offsetY=10`
+  保存后需要重启游戏生效。
+- **想看调试日志？** 把 `config.txt` 的 `debug=true`，重启游戏并打开抓蛐蛐界面；`Mods/CricketReveal/CricketReveal.log` 会记录每个格子的 `color/part/internal/display/name`。
+
 ## 兼容性
 
 - 游戏：《太吾绘卷》纪念版分支，Unity 2018.4.12f1，build 15087254。
@@ -69,7 +79,7 @@ debug=false         # 是否在 CricketReveal.log 输出每个格子的名称/�
 
 - 用 Harmony Postfix 补丁 `GetQuquWindow.SetGetQuquWindow()`，在该界面生成隐藏蛐蛐数据后读取 `cricketDate`。
 - 名称按游戏自身的 `DateFile.GetItemDate(itemId, 0)` 规则拼接。
-- 品阶取颜色/部位等级的最大值，与游戏 `GetItemDate(itemId, 8)` 一致；颜色用于字体着色。
+- 品阶取颜色/部位等级的最大值，与游戏 `GetItemDate(itemId, 8)` 一致；该值是游戏内部品质（1=九品、9=一品），显示品阶 = `10 - 内部品质`，再按品阶颜色着色。
 - 在 `placeImage` 下创建 `UnityEngine.UI.Text`，使用游戏字体和黑色描边。
 
 ## 从源码构建

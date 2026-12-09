@@ -14,6 +14,7 @@ internal static class CricketDataTests
         cd[2] = new Dictionary<int, string> { { 0, "大牙" }, { 1, "3" }, { 2, "2" } };
         cd[3] = new Dictionary<int, string> { { 0, "紫|翅" }, { 1, "2" }, { 2, "5" } };
         cd[4] = new Dictionary<int, string> { { 0, "无竖线" }, { 1, "4" }, { 2, "0" } };
+        cd[5] = new Dictionary<int, string> { { 0, "真乌" }, { 1, "8" }, { 2, "9" } };
 
         Check(CricketData.GetName(cd, 1, 2) == "大牙头", "part priority -> partName + colorSuffix");
         Check(CricketData.GetName(cd, 3, 2) == "紫大牙", "color priority -> colorPrefix + partName");
@@ -27,12 +28,23 @@ internal static class CricketDataTests
         Check(CricketData.GetGrade(cd, 3, 2) == 3, "grade max for color 2 / part 3");
         Check(CricketData.GetGrade(cd, 99, 99) == 0, "missing ids -> grade 0");
 
+        Check(CricketData.GetName(cd, 5, 0) == "真乌", "zhen wu name");
+        Check(CricketData.GetGrade(cd, 5, 0) == 8, "zhen wu internal grade 8");
+        Check(CricketData.ToDisplayGrade(8) == 2, "internal 8 -> display 2 (er pin / orange)");
+        Check(CricketData.ToDisplayGrade(1) == 9, "internal 1 -> display 9 (jiu pin / gray)");
+        Check(CricketData.ToDisplayGrade(9) == 1, "internal 9 -> display 1 (yi pin / red)");
+        Check(CricketData.ToDisplayGrade(0) == 0, "internal 0 -> invalid display grade");
+        Check(CricketData.ToDisplayGrade(CricketData.GetGrade(cd, 5, 0)) == 2, "zhen wu displays as er pin");
+
         Check(CricketData.GetGradeName(1) == "一品", "grade name 1");
         Check(CricketData.GetGradeName(9) == "九品", "grade name 9");
         Check(CricketData.GetGradeName(0) == "未知", "grade name invalid");
 
         Color red = CricketData.GetGradeColor(1);
         Check(red.r > 0.99f && red.g < 0.01f && red.b < 0.01f && red.a > 0.99f, "grade 1 is red");
+
+        Color orange = CricketData.GetGradeColor(2);
+        Check(orange.r > 0.99f && orange.g > 0.50f && orange.g < 0.60f && orange.b < 0.01f, "grade 2 is orange");
 
         Color nine = CricketData.GetGradeColor(9);
         Check(nine.a > 0.50f && nine.a < 0.60f, "grade 9 is transparent gray");

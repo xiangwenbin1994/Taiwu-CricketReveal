@@ -56,7 +56,8 @@ namespace CricketReveal
         }
 
         /// <summary>
-        /// Grade = max(color level, part level), matching DateFile.GetItemDate(itemId, 8).
+        /// Internal quality = max(color level, part level), matching DateFile.GetItemDate(itemId, 8).
+        /// The game stores internal quality as 1..9 where 1 is the worst (九品) and 9 is the best (一品).
         /// Returns 0 when neither side has data.
         /// </summary>
         public static int GetGrade(Dictionary<int, Dictionary<int, string>> cd, int colorId, int partId)
@@ -73,6 +74,21 @@ namespace CricketReveal
             return grade;
         }
 
+        /// <summary>
+        /// Converts the game's internal quality (1 = worst/九品, 9 = best/一品)
+        /// to the displayed 品阶 (1 = best/一品, 9 = worst/九品).
+        /// Returns 0 for invalid input.
+        /// </summary>
+        public static int ToDisplayGrade(int internalGrade)
+        {
+            if (internalGrade < 1 || internalGrade > 9)
+            {
+                return 0;
+            }
+            return 10 - internalGrade;
+        }
+
+        /// <summary>Displayed grade name: 1 = 一品 (best), 9 = 九品 (worst).</summary>
         public static string GetGradeName(int grade)
         {
             switch (grade)
@@ -90,6 +106,7 @@ namespace CricketReveal
             }
         }
 
+        /// <summary>Color for the displayed grade: 1 = red (best), 9 = transparent gray (worst).</summary>
         public static Color GetGradeColor(int grade)
         {
             switch (grade)

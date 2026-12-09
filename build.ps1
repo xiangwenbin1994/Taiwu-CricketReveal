@@ -117,6 +117,7 @@ $references = @(
     (Join-Path $Managed '0Harmony12.dll'),
     (Join-Path $Managed 'UnityEngine.CoreModule.dll'),
     (Join-Path $Managed 'UnityEngine.UI.dll'),
+    (Join-Path $Managed 'UnityEngine.IMGUIModule.dll'),
     (Join-Path $Managed 'UnityEngine.UIModule.dll'),
     (Join-Path $Managed 'UnityEngine.TextRenderingModule.dll'),
     (Join-Path $Managed 'UnityEngine.InputModule.dll'),

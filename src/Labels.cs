@@ -135,16 +135,22 @@ namespace CricketReveal
             }
 
             var cricketDate = DateFile.instance != null ? DateFile.instance.cricketDate : null;
-            int grade = CricketData.GetGrade(cricketDate, colorId, partId);
-            if (grade <= 0 && data.Length > 3)
+            int internalGrade = CricketData.GetGrade(cricketDate, colorId, partId);
+            if (internalGrade <= 0 && data.Length > 3)
             {
-                grade = data[3];
+                internalGrade = data[3];
             }
-            if (grade <= 0)
+            if (internalGrade > 9)
             {
-                grade = 9;
+                internalGrade = 9;
             }
-            grade = Mathf.Clamp(grade, 1, 9);
+
+            int displayGrade = CricketData.ToDisplayGrade(internalGrade);
+            if (displayGrade <= 0)
+            {
+                // Unknown quality: show as 九品 gray rather than pretending it is best.
+                displayGrade = 9;
+            }
 
             string cricketName = CricketData.GetName(cricketDate, colorId, partId);
             if (string.IsNullOrEmpty(cricketName))
@@ -154,15 +160,15 @@ namespace CricketReveal
 
             label.gameObject.SetActive(true);
             label.text = cricketName;
-            label.color = CricketData.GetGradeColor(grade);
+            label.color = CricketData.GetGradeColor(displayGrade);
 
             if (Config.Debug)
             {
                 int placeId = data.Length > 0 ? data[0] : -1;
                 int average = data.Length > 3 ? data[3] : -1;
                 Main.Log(string.Format(
-                    "spot[{0}] place={1} color={2} part={3} avg={4} grade={5} name={6}",
-                    index, placeId, colorId, partId, average, grade, cricketName));
+                    "spot[{0}] place={1} color={2} part={3} avg={4} internal={5} display={6} name={7}",
+                    index, placeId, colorId, partId, average, internalGrade, displayGrade, cricketName));
             }
         }
 
