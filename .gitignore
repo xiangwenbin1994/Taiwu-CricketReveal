@@ -1,0 +1,10 @@
+ref/
+dist/
+*.pdb
+obj/
+bin/
+CricketReveal.log
+.vs/
+tests/*.exe
+tests/*.dll
+tests/*.pdb
