@@ -135,10 +135,15 @@ namespace CricketReveal
             }
 
             var cricketDate = DateFile.instance != null ? DateFile.instance.cricketDate : null;
-            int internalGrade = CricketData.GetGrade(cricketDate, colorId, partId);
-            if (internalGrade <= 0 && data.Length > 3)
+
+            // The game stores the display grade in cricketDate[3]:
+            // average of color/part levels for a normal cricket, color level for a king (part 0).
+            // It is the same value GetQuquButton uses and matches the grade the player sees.
+            int internalGrade = data.Length > 3 ? data[3] : 0;
+            if (internalGrade <= 0)
             {
-                internalGrade = data[3];
+                // Fallback for unusual/modified data.
+                internalGrade = CricketData.GetGrade(cricketDate, colorId, partId);
             }
             if (internalGrade > 9)
             {
