@@ -60,7 +60,7 @@ debug=false         # 是否在 CricketReveal.log 输出每个格子的名称/�
 
 ## 常见问题
 
-- **颜色怎么对应品阶？** Mod 直接调用游戏的 `DateFile.SetColoer(20001 + 品阶)`，与游戏内物品品阶颜色（功法列表/物品名同款）一致。品阶来自游戏自己的 `cricketDate[3]`：普通蛐蛐取颜色/部位等级平均值，没有部位的蛐蛐王取颜色等级。因此六品是淡蓝色、二品是橙色、九品是半透明灰色。
+- **颜色怎么对应品阶？** Mod 直接调用游戏的 `DateFile.SetColoer(20001 + 品阶)`，与游戏内物品品阶颜色（功法列表/物品名同款）一致。品阶取颜色/部位等级的**最大值**，与游戏 `GetItemDate(itemId, 8)` 一致。例如「正黑宝石头」：颜色等级 2 / 部位等级 4 → 4 → 六品 `#8FBAE7` 淡蓝；「真乌」8 → 二品橙色。`cricketDate[3]` 是游戏抓取判定用的平均值，不用于颜色。
 - **Ctrl+F9 没反应？** 该快捷键只在「抓蛐蛐」界面生效；切换时屏幕左上角会出现约 2 秒的 `CricketReveal: ON/OFF` 提示。重启游戏后状态会回到 `config.txt` 里的 `enabled`。
 - **fontSize / offsetY 在哪里改？** 修改 `Mods/CricketReveal/config.txt` 中的：
   - `fontSize=28`
@@ -79,8 +79,8 @@ debug=false         # 是否在 CricketReveal.log 输出每个格子的名称/�
 
 - 用 Harmony Postfix 补丁 `GetQuquWindow.SetGetQuquWindow()`，在该界面生成隐藏蛐蛐数据后读取 `cricketDate`。
 - 名称按游戏自身的 `DateFile.GetItemDate(itemId, 0)` 规则拼接。
-- 品阶使用游戏 `cricketDate[3]`：普通蛐蛐为颜色/部位等级的平均值，无部位的蛐蛐王取颜色等级；这也是游戏抓取判定使用的品阶值。
-- 颜色直接使用游戏 `DateFile.SetColoer(20001 + 品阶, 名称, false)`，与游戏物品品阶颜色完全一致（六品淡蓝、二品橙等）；九品使用半透明灰色，`GetGrade`/`GetGradeColor` 仅作回退。
+- 品阶取颜色/部位等级的最大值，与游戏 `GetItemDate(itemId, 8)` 一致；`cricketDate[3]` 是抓取判定用的平均值，不用于颜色。
+- 颜色直接使用游戏 `DateFile.SetColoer(20001 + 品阶, 名称, false)`，与游戏物品品阶颜色完全一致（六品淡蓝、二品橙等）；九品使用半透明灰色，`GetGradeColor` 仅作回退。
 - 在 `placeImage` 下创建 `UnityEngine.UI.Text`，使用游戏字体和黑色描边。
 
 ## 从源码构建
