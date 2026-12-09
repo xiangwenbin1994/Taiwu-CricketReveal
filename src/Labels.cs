@@ -159,8 +159,41 @@ namespace CricketReveal
             }
 
             label.gameObject.SetActive(true);
-            label.text = cricketName;
-            label.color = CricketData.GetGradeColor(displayGrade);
+
+            // Use the game's own item-quality color table (the same one QuquBox uses)
+            // for grades 2..9, so the colors exactly match the in-game item names
+            // (e.g. 六品 light blue, 二品 orange) without guessing the mapping.
+            // 九品 keeps the requested transparent gray.
+            bool usedGameColor = false;
+            if (internalGrade == 1)
+            {
+                label.text = cricketName;
+                label.color = CricketData.GetGradeColor(9);
+                usedGameColor = true;
+            }
+            else if (internalGrade >= 2 && internalGrade <= 9 && DateFile.instance != null)
+            {
+                try
+                {
+                    string colored = DateFile.instance.SetColoer(20001 + internalGrade, cricketName, false);
+                    if (!string.IsNullOrEmpty(colored))
+                    {
+                        label.text = colored;
+                        label.color = Color.white;
+                        usedGameColor = true;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Main.Log("SetColoer failed for internal grade " + internalGrade + ": " + e.Message);
+                }
+            }
+
+            if (!usedGameColor)
+            {
+                label.text = cricketName;
+                label.color = CricketData.GetGradeColor(displayGrade);
+            }
 
             if (Config.Debug)
             {
