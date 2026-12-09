@@ -222,7 +222,7 @@ else {
 if (-not $SkipZip) {
     $dist = Join-Path $ProjectRoot 'dist'
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
-    $stage = Join-Path $dist 'Taiwu-CricketReveal'
+    $stage = Join-Path $dist 'CricketReveal'
     if (Test-Path $stage) {
         Remove-Item -LiteralPath $stage -Recurse -Force
     }
@@ -233,7 +233,7 @@ if (-not $SkipZip) {
             Copy-Item -LiteralPath $source -Destination $stage -Force
         }
     }
-    $zip = Join-Path $dist 'Taiwu-CricketReveal-1.0.0.zip'
+    $zip = Join-Path $dist 'CricketReveal-1.0.0.zip'
     if (Test-Path $zip) {
         Remove-Item -LiteralPath $zip -Force
     }

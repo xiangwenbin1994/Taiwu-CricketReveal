@@ -31,6 +31,25 @@
 
 ## 安装
 
+### 方式一：UMM 安装 zip（推荐，和其他 Mod 一致）
+
+1. 关闭游戏。
+2. 打开 UnityModManager，进入 **Mods** 标签，点 **Install Mod**，选择 `CricketReveal-1.0.0.zip`；或者直接把 zip 拖到 UnityModManager 窗口。
+3. UMM 会解压到：
+
+   ```text
+   <游戏目录>\Mods\CricketReveal\Info.json
+   <游戏目录>\Mods\CricketReveal\CricketReveal.dll
+   <游戏目录>\Mods\CricketReveal\config.txt
+   ```
+
+4. 启动游戏，在 UMM 的 Mod 列表中勾选「蛐蛐透视」。
+
+> 不要把 zip 只丢进 `Mods` 文件夹；UMM 不会自动解压。
+> 如果之前安装过旧版 zip，请删除重复的 `Mods\Taiwu-CricketReveal`，只保留 `Mods\CricketReveal`。
+
+### 方式二：手动安装
+
 1. 关闭游戏。
 2. 把本仓库根目录（`CricketReveal` 文件夹）放到游戏的 `Mods` 目录下，确保结构为：
 
@@ -41,7 +60,6 @@
    ```
 
 3. 启动游戏，UMM 会识别 `CricketReveal`。如果未自动启用，在 UMM 的 Mod 列表中勾选「蛐蛐透视」。
-4. 打开抓蛐蛐界面即可看到名称。
 
 本仓库已包含编译好的 `CricketReveal.dll`，普通用户不需要自行编译。
 

@@ -60,7 +60,7 @@ $token = $null
 $oldPrompt = $env:GIT_TERMINAL_PROMPT
 $env:GIT_TERMINAL_PROMPT = '0'
 try {
-    git -c "http.extraheader=AUTHORIZATION: basic $basic" push -u origin $Branch
+    git -c http.sslBackend=openssl -c "http.extraheader=AUTHORIZATION: basic $basic" push -u origin $Branch
     if ($LASTEXITCODE -ne 0) {
         throw "git push failed with exit code $LASTEXITCODE"
     }
