@@ -1,6 +1,6 @@
-# 蛐蛐透视（CricketReveal）1.1.5
+﻿# 蛐蛐透视（CricketReveal）1.1.6
 
-《太吾绘卷》纪念版 Mod：在「抓蛐蛐」界面直接显示每个草丛/石缝里隐藏的蛐蛐名称，文字颜色代表品阶；1.1.0 增加隐藏福缘编辑和禁止促织王变身，1.1.3 绕过非促织高品池，1.1.4 在 `GetItem` 层过滤 `GetQuqu` 10% 分支额外给出的非促织，1.1.5 修复 1.1.4 的 Harmony 参数名错误导致 UMM 红灯。
+《太吾绘卷》纪念版 Mod：在「抓蛐蛐」界面直接显示每个草丛/石缝里隐藏的蛐蛐名称，文字颜色代表品阶；1.1.0 增加隐藏福缘编辑和禁止促织王变身，1.1.3 绕过非促织高品池，1.1.4 在 `GetItem` 层过滤 `GetQuqu` 10% 分支额外给出的非促织，1.1.5 修复 1.1.4 的 Harmony 参数名错误导致 UMM 红灯，1.1.6 直接在高品王点 IL 层把非促织 GetItem 替换为 GetQuqu。
 
 - Mod Id：`CricketReveal`
 - 显示名：`蛐蛐透视`
@@ -53,7 +53,7 @@
 ### 方式一：UMM 安装 zip（推荐，和其他 Mod 一致）
 
 1. 关闭游戏。
-2. 打开 UnityModManager，进入 **Mods** 标签，点 **Install Mod**，选择 `CricketReveal-1.1.5.zip`；或者直接把 zip 拖到 UnityModManager 窗口。
+2. 打开 UnityModManager，进入 **Mods** 标签，点 **Install Mod**，选择 `CricketReveal-1.1.6.zip`；或者直接把 zip 拖到 UnityModManager 窗口。
 3. UMM 会解压到：
 
    ```text
@@ -150,7 +150,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 2. 若没有，调用现有的 `CheatModFix\recovery\02_decrypt.ps1`。
 3. 用系统 `csc.exe` 编译 `src\*.cs`。
 4. 用 dnlib 静态校验补丁目标和入口方法。
-5. 更新 `Mods\UnityModManager.xml`，生成 `dist\CricketReveal-1.1.5.zip`。
+5. 更新 `Mods\UnityModManager.xml`，生成 `dist\CricketReveal-1.1.6.zip`。
 
 单元测试：
 
@@ -170,3 +170,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\test.ps1
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
+

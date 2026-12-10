@@ -1,113 +1,111 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using Harmony12;
 
 namespace CricketReveal
 {
     /// <summary>
-    /// The high-level ("促织王") spot normally uses a separate pool:
-    ///     cricketPlaceDate[place][101].Split('|')
-    ///     -> random non-cricket item (竹蛉/油葫芦/三尾/纺织娘...)
-    /// It does not call GetQuqu, so filtering that pool cannot produce a cricket.
-    /// When the toggle is on, bypass the pool and call the normal private
-    /// GetQuqu(index) for this spot, which builds a real cricket from the
-    /// spot's color/part and the current hidden luck.
+    /// GetQuquButton's high-level branch reads the non-cricket pool [101]:
+    ///     itemId = int.Parse(items[Random.Range(0, items.Length)]);
+    ///     DateFile.instance.GetItem(MianActorID, itemId, 1, 1, 0, 0);
+    /// Prefixes did not fire in the tested build, so replace the whole GetItem
+    /// sequence with the normal private GetQuqu(index) call at IL level.
     /// </summary>
     [HarmonyPatch(typeof(GetQuquWindow), "GetQuquButton")]
     internal static class Patch_DisableHighLevelPolymorph
     {
-        private static MethodInfo _getQuqu;
-        private static FieldInfo _startGetQuqu;
-        private static FieldInfo _startFirstTime;
-        private static FieldInfo _getQuquEnd;
-        private static bool _looked;
-
-        [HarmonyPrefix]
-        private static bool Prefix(GetQuquWindow __instance, int index)
+        [HarmonyTranspiler]
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            if (!Config.DisablePolymorph || __instance == null)
-            {
-                return true;
-            }
-
+            List<CodeInstruction> list = new List<CodeInstruction>(instructions);
             try
             {
-                Lookup(__instance);
+                MethodInfo getQuqu = typeof(GetQuquWindow).GetMethod(
+                    "GetQuqu",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
-                if (GetBool(_startGetQuqu) || !GetBool(_startFirstTime))
+                if (getQuqu == null)
                 {
-                    return true;
+                    Main.Log("High-level transpiler: GetQuqu method not found.");
+                    return list;
                 }
 
-                int[] data;
-                if (__instance.cricketDate == null
-                    || !__instance.cricketDate.TryGetValue(index, out data)
-                    || data == null
-                    || data.Length <= 6)
+                for (int i = 0; i < list.Count; i++)
                 {
-                    return true;
+                    if (list[i].opcode != OpCodes.Callvirt)
+                    {
+                        continue;
+                    }
+
+                    MethodInfo itemCall = list[i].operand as MethodInfo;
+                    if (itemCall == null || itemCall.DeclaringType != typeof(DateFile) || itemCall.Name != "GetItem")
+                    {
+                        continue;
+                    }
+
+                    ParameterInfo[] parameters = itemCall.GetParameters();
+                    if (parameters.Length != 6 || parameters[0].ParameterType != typeof(int))
+                    {
+                        continue;
+                    }
+
+                    // Expected stack setup:
+                    //   ldsfld DateFile.instance
+                    //   ldsfld DateFile.instance
+                    //   callvirt MianActorID
+                    //   ldloc (V_5)
+                    //   ldc.i4.1
+                    //   ldc.i4.1
+                    //   ldc.i4.0
+                    //   ldc.i4.0
+                    //   callvirt GetItem
+                    //   pop
+                    if (i - 8 < 0 || i + 1 >= list.Count || list[i + 1].opcode != OpCodes.Pop)
+                    {
+                        continue;
+                    }
+
+                    if (list[i - 8].opcode != OpCodes.Ldsfld || list[i - 7].opcode != OpCodes.Ldsfld)
+                    {
+                        continue;
+                    }
+
+                    MethodInfo mianActor = list[i - 6].operand as MethodInfo;
+                    if (mianActor == null || mianActor.Name != "MianActorID")
+                    {
+                        continue;
+                    }
+
+                    if (list[i - 4].opcode != OpCodes.Ldc_I4_1
+                        || list[i - 3].opcode != OpCodes.Ldc_I4_1
+                        || list[i - 2].opcode != OpCodes.Ldc_I4_0
+                        || list[i - 1].opcode != OpCodes.Ldc_I4_0)
+                    {
+                        continue;
+                    }
+
+                    list.RemoveRange(i - 8, 10); // 8 setup instructions + GetItem + pop
+                    list.InsertRange(i - 8, new[]
+                    {
+                        new CodeInstruction(OpCodes.Ldarg_0),
+                        new CodeInstruction(OpCodes.Ldarg_1),
+                        new CodeInstruction(OpCodes.Call, getQuqu)
+                    });
+
+                    Main.Log("High-level transpiler: replaced non-cricket GetItem with GetQuqu.");
+                    return list;
                 }
 
-                // The same condition GetQuquButton uses for the high-level branch.
-                if (data[6] < __instance.highLevel)
-                {
-                    return true;
-                }
-
-                if (_getQuqu == null)
-                {
-                    Main.Log("High-level bypass: GetQuqu method not found.");
-                    return true;
-                }
-
-                SetBool(_startGetQuqu, false);
-                _getQuqu.Invoke(__instance, new object[] { index });
-                SetBool(_getQuquEnd, true);
-                Main.Log("High-level spot: bypassed non-cricket pool, used GetQuqu(" + index + ").");
-                return false;
+                Main.Log("High-level transpiler: GetItem pattern not found.");
             }
             catch (Exception e)
             {
-                Main.Log("High-level bypass failed: " + e);
-                return true;
-            }
-        }
-
-        private static void Lookup(GetQuquWindow instance)
-        {
-            if (_looked)
-            {
-                return;
+                Main.Log("High-level transpiler failed: " + e);
             }
 
-            _looked = true;
-            Type type = instance.GetType();
-            _getQuqu = type.GetMethod("GetQuqu", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            _startGetQuqu = type.GetField("startGetQuqu", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            _startFirstTime = type.GetField("startFirstTime", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            _getQuquEnd = type.GetField("getQuquEnd", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-            if (_getQuqu == null)
-            {
-                Main.Log("High-level bypass: GetQuqu not found.");
-            }
-            if (_startGetQuqu == null || _startFirstTime == null || _getQuquEnd == null)
-            {
-                Main.Log("High-level bypass: one or more state fields not found.");
-            }
-        }
-
-        private static bool GetBool(FieldInfo field)
-        {
-            return field != null && (bool)field.GetValue(GetQuquWindow.instance);
-        }
-
-        private static void SetBool(FieldInfo field, bool value)
-        {
-            if (field != null)
-            {
-                field.SetValue(GetQuquWindow.instance, value);
-            }
+            return list;
         }
     }
 }
