@@ -1,6 +1,6 @@
-# 蛐蛐透视（CricketReveal）1.1.3
+# 蛐蛐透视（CricketReveal）1.1.4
 
-《太吾绘卷》纪念版 Mod：在「抓蛐蛐」界面直接显示每个草丛/石缝里隐藏的蛐蛐名称，文字颜色代表品阶；1.1.0 增加隐藏福缘编辑和禁止促织王变身，1.1.1 修复高品王点仍会随机成竹蛉/三尾/纺织娘的问题，1.1.2 修复 Transpiler IL 导致 UMM 红灯，1.1.3 改为直接绕过非促织高品池并调用正常 `GetQuqu`。
+《太吾绘卷》纪念版 Mod：在「抓蛐蛐」界面直接显示每个草丛/石缝里隐藏的蛐蛐名称，文字颜色代表品阶；1.1.0 增加隐藏福缘编辑和禁止促织王变身，1.1.3 绕过非促织高品池，1.1.4 在 `GetItem` 层过滤 `GetQuqu` 10% 分支额外给出的非促织，只保留原蛐蛐。
 
 - Mod Id：`CricketReveal`
 - 显示名：`蛐蛐透视`
@@ -32,6 +32,7 @@
   - 「禁止促织王变身（三尾/纺织娘）」开关：
   - 关闭普通抓取里的 10% 非促织替换；
   - 1.1.3 起，高品王点（`GetQuquButton`）不再从 `[101]` 非促织候选池里随机，而是直接调用正常的 `GetQuqu(index)`，用该王点的颜色/部位 + 当前隐藏福缘生成真正的蛐蛐。
+- 1.1.4 起，普通 `GetQuqu` 的 10% 分支即使同时给出了原蛐蛐和非促织，也会在 `GetItem` 层把非促织条目删掉/替换掉，只保留原蛐蛐。日志会出现 `Catch filter: list kept type ...` 或 `Catch filter: replace itemId ...`。
 - **注意：1.1.x 会修改当前存档中的全局 `getQuquTrun`，使用前请备份存档。**
 
 ### 关于「隐藏福缘」
@@ -52,7 +53,7 @@
 ### 方式一：UMM 安装 zip（推荐，和其他 Mod 一致）
 
 1. 关闭游戏。
-2. 打开 UnityModManager，进入 **Mods** 标签，点 **Install Mod**，选择 `CricketReveal-1.1.3.zip`；或者直接把 zip 拖到 UnityModManager 窗口。
+2. 打开 UnityModManager，进入 **Mods** 标签，点 **Install Mod**，选择 `CricketReveal-1.1.4.zip`；或者直接把 zip 拖到 UnityModManager 窗口。
 3. UMM 会解压到：
 
    ```text
@@ -86,7 +87,9 @@
 - 默认开启；`Ctrl + F9` 可临时开关蛐蛐名称显示。
 - 按 `Ctrl + F10` 打开 UMM，点「蛐蛐透视」：
   - **隐藏福缘**：显示当前 `getQuquTrun` 和有效福缘；输入新值后点「应用」；「恢复 50」回到默认。值越高，高品/促织王概率越高。
-  - **禁止促织王变身**：勾选后，普通抓取不再触发「促织王在最后一刻变成三尾/纺织娘」的 10% 判定；高品王点不再走 `[101]` 非促织池，而是直接调用 `GetQuqu(index)` 生成真正的蛐蛐，避免「反生名 → 竹蛉/油葫芦」。
+  - **禁止促织王变身**：勾选后：
+  - 普通抓取的 10% 分支不再保留非促织结果；`GetItem` 会过滤/替换成原蛐蛐；
+  - 高品王点不再走 `[101]` 非促织池，而是直接调用 `GetQuqu(index)` 生成真正的蛐蛐，避免「反生名 → 竹蛉/油葫芦」。 
 - 修改 `config.txt` 后需要重启游戏生效；UMM 面板里的开关会立即生效并写入配置：
 
 ```ini
@@ -128,6 +131,7 @@ disablePolymorph=false  # 是否禁止促织王变身（三尾/纺织娘）
 - 在 `placeImage` 下创建 `UnityEngine.UI.Text`，使用游戏字体和黑色描边。
 - 1.1.0 用 Harmony Transpiler 把 `GetQuqu` 中 `Random.Range(0,100) < 10` 的阈值 10 替换为运行时值：开关关闭返回 10，开启返回 0。
 - 1.1.3 用 Harmony Prefix 拦住 `GetQuquButton` 的高品王点分支；开关开启时跳过 `[101]` 非促织池，反射调用私有 `GetQuqu(index)`，再用正常的颜色/部位 + 隐藏福缘生成蛐蛐。
+- 1.1.4 用 `GetQuqu` 的 Prefix/Postfix 标记抓取上下文和该地点的正常蛐蛐 itemType；再给 `DateFile.GetItem(List<int[]>)` 加 Prefix 删除非正常蛐蛐条目，给 `DateFile.GetItem(int)` 加 Prefix 替换非正常 itemId，解决「原蛐蛐 + 大黄蛉/三尾」同时入包的问题。
 - 1.1.0/1.1.3 用反射读写 `DateFile.getQuquTrun`，并读取 `storyBuffs[-7]`/`storyDebuffs[-7]` 计算有效福缘。
 
 ## 从源码构建
@@ -145,7 +149,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 2. 若没有，调用现有的 `CheatModFix\recovery\02_decrypt.ps1`。
 3. 用系统 `csc.exe` 编译 `src\*.cs`。
 4. 用 dnlib 静态校验补丁目标和入口方法。
-5. 更新 `Mods\UnityModManager.xml`，生成 `dist\CricketReveal-1.1.3.zip`。
+5. 更新 `Mods\UnityModManager.xml`，生成 `dist\CricketReveal-1.1.4.zip`。
 
 单元测试：
 
@@ -160,7 +164,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\test.ps1
 
 ## 免责声明
 
-本 Mod 仅用于单机游戏。蛐蛐名称显示本身不改数据；1.1.x 的「隐藏福缘」会修改当前存档中的全局 `getQuquTrun`，「禁止变身」会改变抓蛐蛐的随机判定（普通 10% 分支 + 高品王点改为正常 GetQuqu）。使用前请自行备份存档；因游戏更新、其他 Mod 冲突或使用方式导致的后果由使用者自行承担。
+本 Mod 仅用于单机游戏。蛐蛐名称显示本身不改数据；1.1.x 的「隐藏福缘」会修改当前存档中的全局 `getQuquTrun`，「禁止变身」会改变抓蛐蛐的随机判定（普通 10% 分支的物品过滤 + 高品王点改为正常 GetQuqu）。使用前请自行备份存档；因游戏更新、其他 Mod 冲突或使用方式导致的后果由使用者自行承担。
 
 ## License
 

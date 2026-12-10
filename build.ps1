@@ -160,7 +160,10 @@ try {
         'CricketReveal.Patch_CloseGetQuquWindow',
         'CricketReveal.Patch_OnDisable',
         'CricketReveal.Patch_DisablePolymorph',
-        'CricketReveal.Patch_DisableHighLevelPolymorph'
+        'CricketReveal.Patch_DisableHighLevelPolymorph',
+        'CricketReveal.Patch_QuquCatchContext',
+        'CricketReveal.Patch_QuquGetItemList',
+        'CricketReveal.Patch_QuquGetItemInt'
     )) {
         if (-not ($built.GetTypes() | Where-Object { $_.FullName -eq $patchType })) {
             throw "Patch type not found: $patchType"
@@ -245,7 +248,7 @@ if (-not $SkipZip) {
             Copy-Item -LiteralPath $source -Destination $stage -Force
         }
     }
-    $zip = Join-Path $dist 'CricketReveal-1.1.3.zip'
+    $zip = Join-Path $dist 'CricketReveal-1.1.4.zip'
     if (Test-Path $zip) {
         Remove-Item -LiteralPath $zip -Force
     }
