@@ -245,7 +245,7 @@ if (-not $SkipZip) {
             Copy-Item -LiteralPath $source -Destination $stage -Force
         }
     }
-    $zip = Join-Path $dist 'CricketReveal-1.1.1.zip'
+    $zip = Join-Path $dist 'CricketReveal-1.1.2.zip'
     if (Test-Path $zip) {
         Remove-Item -LiteralPath $zip -Force
     }

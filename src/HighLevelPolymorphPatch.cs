@@ -57,10 +57,14 @@ namespace CricketReveal
                         continue;
                     }
 
-                    // Keep the first ldloc (the string[]), remove
-                    // ldc.i4.0 / ldloc / ldlen / conv.i4, then call our picker.
-                    list.RemoveRange(i - 2, 4);
-                    list[i - 2] = new CodeInstruction(OpCodes.Call, pick);
+                    // Keep BOTH ldloc instructions:
+                    //   first ldloc  -> array for ldelem.ref
+                    //   second ldloc -> array consumed by PickHighLevelIndex
+                    // Remove only ldc.i4.0 / ldlen / conv.i4.
+                    list.RemoveAt(i + 1); // conv.i4
+                    list.RemoveAt(i);     // ldlen
+                    list.RemoveAt(i - 2); // ldc.i4.0
+                    list[i - 1] = new CodeInstruction(OpCodes.Call, pick);
                     Main.Log("High-level polymorph transpiler: cricket filter installed.");
                     return list;
                 }
