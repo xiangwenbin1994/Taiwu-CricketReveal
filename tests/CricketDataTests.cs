@@ -40,6 +40,9 @@ internal static class CricketDataTests
         Check(CricketData.GetGradeName(9) == "九品", "grade name 9");
         Check(CricketData.GetGradeName(0) == "未知", "grade name invalid");
 
+        Check(CricketData.PolymorphThreshold(false) == 10, "polymorph enabled threshold is 10");
+        Check(CricketData.PolymorphThreshold(true) == 0, "polymorph disabled threshold is 0");
+
         Color red = CricketData.GetGradeColor(1);
         Check(red.r > 0.99f && red.g < 0.01f && red.b < 0.01f && red.a > 0.99f, "grade 1 is red");
 

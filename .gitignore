@@ -4,6 +4,7 @@ dist/
 obj/
 bin/
 CricketReveal.log
+build-*.log
 .vs/
 tests/*.exe
 tests/*.dll

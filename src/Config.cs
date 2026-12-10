@@ -13,6 +13,7 @@ namespace CricketReveal
         public static int FontSize = 28;
         public static float OffsetY = 10f;
         public static bool Debug = false;
+        public static bool DisablePolymorph = false;
         public static string ConfigPath;
 
         public static void Load()
@@ -66,6 +67,9 @@ namespace CricketReveal
                         case "debug":
                             Debug = ParseBool(value, Debug);
                             break;
+                        case "disablepolymorph":
+                            DisablePolymorph = ParseBool(value, DisablePolymorph);
+                            break;
                     }
                 }
             }
@@ -75,24 +79,35 @@ namespace CricketReveal
             }
         }
 
-        private static void WriteDefault()
+        public static void Save()
         {
             try
             {
+                if (string.IsNullOrEmpty(ConfigPath))
+                {
+                    return;
+                }
+
                 File.WriteAllText(
                     ConfigPath,
                     "# 蛐蛐透视 配置\r\n" +
-                    "enabled=true\r\n" +
-                    "showEmpty=true\r\n" +
-                    "fontSize=28\r\n" +
-                    "offsetY=10\r\n" +
-                    "debug=false\r\n",
+                    "enabled=" + (Enabled ? "true" : "false") + "\r\n" +
+                    "showEmpty=" + (ShowEmpty ? "true" : "false") + "\r\n" +
+                    "fontSize=" + FontSize + "\r\n" +
+                    "offsetY=" + OffsetY.ToString(CultureInfo.InvariantCulture) + "\r\n" +
+                    "debug=" + (Debug ? "true" : "false") + "\r\n" +
+                    "disablePolymorph=" + (DisablePolymorph ? "true" : "false") + "\r\n",
                     new UTF8Encoding(false));
             }
             catch (Exception e)
             {
-                Main.Log("Config.WriteDefault failed: " + e);
+                Main.Log("Config.Save failed: " + e);
             }
+        }
+
+        private static void WriteDefault()
+        {
+            Save();
         }
 
         private static bool ParseBool(string value, bool fallback)

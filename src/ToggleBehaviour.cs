@@ -13,6 +13,8 @@ namespace CricketReveal
         {
             try
             {
+                SettingsGUI.Update();
+
                 if (Input.GetKey(KeyCode.LeftControl) && Input.GetKeyDown(KeyCode.F9))
                 {
                     Main.Enabled = !Main.Enabled;

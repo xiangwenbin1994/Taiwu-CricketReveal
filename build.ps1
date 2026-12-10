@@ -158,10 +158,20 @@ try {
     foreach ($patchType in @(
         'CricketReveal.Patch_SetGetQuquWindow',
         'CricketReveal.Patch_CloseGetQuquWindow',
-        'CricketReveal.Patch_OnDisable'
+        'CricketReveal.Patch_OnDisable',
+        'CricketReveal.Patch_DisablePolymorph'
     )) {
         if (-not ($built.GetTypes() | Where-Object { $_.FullName -eq $patchType })) {
             throw "Patch type not found: $patchType"
+        }
+    }
+
+    foreach ($requiredType in @(
+        'CricketReveal.SettingsGUI',
+        'CricketReveal.CricketLuck'
+    )) {
+        if (-not ($built.GetTypes() | Where-Object { $_.FullName -eq $requiredType })) {
+            throw "Required type not found: $requiredType"
         }
     }
 
@@ -182,7 +192,8 @@ if (-not (Test-Path $configPath)) {
         'showEmpty=true',
         'fontSize=28',
         'offsetY=10',
-        'debug=false'
+        'debug=false',
+        'disablePolymorph=false'
     )
 }
 
@@ -233,7 +244,7 @@ if (-not $SkipZip) {
             Copy-Item -LiteralPath $source -Destination $stage -Force
         }
     }
-    $zip = Join-Path $dist 'CricketReveal-1.0.0.zip'
+    $zip = Join-Path $dist 'CricketReveal-1.1.0.zip'
     if (Test-Path $zip) {
         Remove-Item -LiteralPath $zip -Force
     }

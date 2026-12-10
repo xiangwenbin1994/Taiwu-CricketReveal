@@ -88,6 +88,15 @@ namespace CricketReveal
             return 10 - internalGrade;
         }
 
+        /// <summary>
+        /// Threshold for the game's "cricket turns into a non-cricket" branch.
+        /// The game uses Random.Range(0, 100) &lt; 10; returning 0 disables it.
+        /// </summary>
+        public static int PolymorphThreshold(bool disabled)
+        {
+            return disabled ? 0 : 10;
+        }
+
         /// <summary>Displayed grade name: 1 = 一品 (best), 9 = 九品 (worst).</summary>
         public static string GetGradeName(int grade)
         {
