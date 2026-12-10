@@ -1,10 +1,7 @@
 # 蛐蛐透视 配置
-# 抓蛐蛐界面显示隐藏蛐蛐的名称，字体颜色代表品阶
-# 修改后重启游戏生效（UMM 面板里的开关会立即写入）
-
 enabled=true
 showEmpty=true
 fontSize=28
 offsetY=10
 debug=false
-disablePolymorph=false
+disablePolymorph=true
