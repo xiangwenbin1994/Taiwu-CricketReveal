@@ -81,16 +81,17 @@ namespace CricketReveal
     internal static class Patch_QuquGetItemList
     {
         [HarmonyPrefix]
-        private static void Prefix(List<int[]> items)
+        private static void Prefix(List<int[]> itemId)
         {
             if (!Patch_QuquCatchContext.InCatch
                 || !Config.DisablePolymorph
-                || items == null
+                || itemId == null
                 || Patch_QuquCatchContext.RealItemType == 0)
             {
                 return;
             }
 
+            List<int[]> items = itemId;
             try
             {
                 int removed = 0;

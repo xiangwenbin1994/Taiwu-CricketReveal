@@ -1,7 +1,7 @@
 {
     "Id": "CricketReveal",
     "DisplayName": "蛐蛐透视",
-    "Version": "1.1.4",
+    "Version": "1.1.5",
     "Author": "BigFatFish",
     "AssemblyName": "CricketReveal.dll",
     "EntryMethod": "CricketReveal.Main.Load"
