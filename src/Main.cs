@@ -10,7 +10,7 @@ namespace CricketReveal
     public static class Main
     {
         public const string ModId = "CricketReveal";
-        public const string Version = "1.1.7";
+        public const string Version = "1.1.8";
 
         public static bool Enabled = true;
 
