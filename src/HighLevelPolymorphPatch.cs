@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using Harmony12;
 
@@ -34,11 +34,10 @@ namespace CricketReveal
             {
                 Lookup(__instance);
 
-                if (GetBool(_startGetQuqu) || !GetBool(_startFirstTime))
-                {
-                    return true;
-                }
-
+                // Do NOT gate on startGetQuqu/startFirstTime here: when the
+                // high-level spot is actually caught, startGetQuqu is already
+                // true, so the old gate made this bypass unreachable. The
+                // high-level condition below is the only thing that matters.
                 int[] data;
                 if (__instance.cricketDate == null
                     || !__instance.cricketDate.TryGetValue(index, out data)
